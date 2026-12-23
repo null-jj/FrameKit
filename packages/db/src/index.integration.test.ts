@@ -1037,12 +1037,13 @@ describe.skipIf(!connectionString)("Postgres durable stores", () => {
   });
 
   it("uses a bounded parameterized query plan for a realistically large tenant", async () => {
+    const startedAt = new Date("2026-01-01T00:00:00.000Z");
     await sql`
       insert into framekit_documents (tenant_id, doctype, id, revision, state, data, created_at, updated_at)
       select ${tenant.tenantId}, ${queryDocType.name}, 'perf-' || lpad(value::text, 5, '0'), 1, null,
              jsonb_build_object('name', 'Performance ' || value, 'status', case when value % 2 = 0 then 'active' else 'paused' end, 'score', value),
-             ${new Date("2026-01-01T00:00:00.000Z")} + value * interval '1 millisecond',
-             ${new Date("2026-01-01T00:00:00.000Z")} + value * interval '1 millisecond'
+             ${startedAt}::timestamptz + value * interval '1 millisecond',
+             ${startedAt}::timestamptz + value * interval '1 millisecond'
       from generate_series(1, 10000) as value
     `;
     const captured: Array<{ sql: string; params: unknown[] }> = [];
