@@ -1,6 +1,6 @@
 # Contributing To Framekit
 
-Framekit requires Node.js 22 or 24 and pnpm 11.9.0. Fork the repository, create a focused branch, and install with `pnpm install --frozen-lockfile`.
+Framekit requires Node.js 22 or 24 and pnpm 11.11.0. Fork the repository, create a focused branch, and install with `pnpm install --frozen-lockfile`.
 
 Before submitting a pull request, run:
 

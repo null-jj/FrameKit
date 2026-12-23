@@ -21,7 +21,7 @@ Nitro is the default host engine, but the framework core does not depend on Nitr
 
 ```bash
 corepack enable
-corepack prepare pnpm@11.9.0 --activate
+corepack prepare pnpm@11.11.0 --activate
 pnpm install
 pnpm dev
 ```

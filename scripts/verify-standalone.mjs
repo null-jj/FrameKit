@@ -34,7 +34,7 @@ try {
   await writeFile(join(harness, "package.json"), JSON.stringify({
     name: "framekit-packed-cli-harness",
     private: true,
-    packageManager: "pnpm@11.9.0",
+    packageManager: "pnpm@11.11.0",
     dependencies: { "@framekit/cli": `file:${tarballs.get("@framekit/cli")}` }
   }, null, 2));
   await writeFile(join(harness, "pnpm-workspace.yaml"), overridesYaml(tarballs));

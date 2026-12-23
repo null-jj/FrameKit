@@ -25,7 +25,8 @@
   "dependencies": {
     "@framekit/core": "workspace:*",
     "@framekit/runtime": "workspace:*",
-    "bullmq": "^5.81.2"
+    "bullmq": "^6.9.0",
+    "ioredis": "^5.11.1"
   },
   "description": "Framekit job queue and outbox helpers.",
   "files": [

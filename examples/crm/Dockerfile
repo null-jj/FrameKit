@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml tsconfig.base.json tsconfig.check.json vitest.config.ts ./
 COPY packages ./packages
 COPY examples/crm ./examples/crm
-RUN corepack enable && corepack prepare pnpm@11.9.0 --activate && pnpm install --frozen-lockfile=false
+RUN corepack enable && corepack prepare pnpm@11.11.0 --activate && pnpm install --frozen-lockfile=false
 
 FROM deps AS build
 RUN pnpm --filter @framekit/example-crm build

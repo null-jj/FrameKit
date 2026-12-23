@@ -34,14 +34,15 @@ try {
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     manifest.dependencies["@framekit/sdk"] = `file:${tarballs.get("@framekit/sdk")}`;
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    const templateOverrides = execFileSync("pnpm", ["config", "get", "--json", "overrides"], { cwd: consumer, encoding: "utf8" }).trim();
+    const overrides = { ...JSON.parse(templateOverrides || "{}"), "@framekit/core": `file:${tarballs.get("@framekit/core")}` };
     await writeFile(join(consumer, "pnpm-workspace.yaml"), [
       "packages: []",
       "",
       "allowBuilds:",
       "  esbuild: true",
       "",
-      "overrides:",
-      `  '@framekit/core': 'file:${tarballs.get("@framekit/core")}'`,
+      `overrides: ${JSON.stringify(overrides)}`,
       ""
     ].join("\n"));
 

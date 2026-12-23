@@ -39,6 +39,20 @@ describe.skipIf(!redisUrl)("BullMqScheduler", () => {
       await Promise.allSettled([worker?.close(), restarted.close()]);
     }
   }, 10_000);
+  it("persists a cron schedule with its timezone", async () => {
+    const cronScheduler = new BullMqScheduler(name, redisUrl!);
+    const cron = "0 9 * * 1-5";
+    const timezone = "America/New_York";
+    try {
+      await cronScheduler.upsert({ id: "weekday", name: "tick", payload: {}, cron, timezone });
+      expect(await cronScheduler.list()).toEqual([
+        expect.objectContaining({ key: "weekday", pattern: cron, tz: timezone, next: expect.any(Number) })
+      ]);
+      expect(await cronScheduler.remove("weekday")).toBe(true);
+    } finally {
+      await cronScheduler.close();
+    }
+  });
   it("rejects invalid schedules and shares concurrent shutdown completion", async () => {
     const invalid = new BullMqScheduler(name, redisUrl!);
     try {
