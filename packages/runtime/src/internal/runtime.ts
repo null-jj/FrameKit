@@ -605,7 +605,14 @@ export class FramekitRuntime {
     }
     const data = this.prepareInput(doctype, candidate, true, {}, input);
     await this.assertLinksExist(tenant, doctype, data);
-    await this.assertUniqueFields(tenant, doctype, data);
+    try {
+      await this.assertUniqueFields(tenant, doctype, data);
+    } catch (error) {
+      if (!(error instanceof FramekitError) || error.code !== "UNIQUE_CONSTRAINT_FAILED" || !options.idempotencyKey) throw error;
+      const committed = await this.replayMutation(tenant, options.idempotencyKey, fingerprint);
+      if (committed) return committed;
+      throw error;
+    }
     const state = doctype.workflow?.initialState;
     const timestamp = this.now().toISOString();
     const document: DocumentRecord = {
