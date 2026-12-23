@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { describe, expect, it, afterAll, beforeAll } from "vitest";
+import { describe, expect, it, afterAll, beforeAll, vi } from "vitest";
 import { hashPassword, PasswordAuthService } from "@framekit/auth";
 import { defineApp, defineDocType, defineModule, type TenantContext } from "@framekit/core";
 import { createRuntime, InMemoryAttachmentStorage, InMemoryDocumentRepository, migrationChecksum, type ListOptions } from "@framekit/runtime";
@@ -1176,10 +1176,20 @@ describe.skipIf(!connectionString)("Postgres durable stores", () => {
       mutations: stores.mutations,
       idGenerator: createIdGenerator("retry")
     });
-    const [first, replay] = await Promise.all([
-      runtime.create(tenant, "customer", { name: "Retry Customer", external_id: "RETRY-001" }, { idempotencyKey: "create-retry-1" }),
-      runtime.create(tenant, "customer", { name: "Retry Customer", external_id: "RETRY-001" }, { idempotencyKey: "create-retry-1" })
-    ]);
+    const receiptRead = deferred<void>();
+    const writeCommitted = deferred<void>();
+    const readReceipt = stores.mutations.replay.bind(stores.mutations);
+    const pausedReplay = vi.spyOn(stores.mutations, "replay").mockImplementationOnce(async (...args) => {
+      const result = await readReceipt(...args);
+      expect(result.found).toBe(false);
+      receiptRead.resolve();
+      await writeCommitted.promise;
+      return result;
+    });
+    const create = () => runtime.create(tenant, "customer", { name: "Retry Customer", external_id: "RETRY-001" }, { idempotencyKey: "create-retry-1" });
+    const retry = create();
+    const insert = receiptRead.promise.then(create).finally(() => writeCommitted.resolve());
+    const [first, replay] = await Promise.all([insert, retry]).finally(() => pausedReplay.mockRestore());
     expect(replay).toEqual(first);
     await expect(runtime.list(tenant, "customer", { filters: { external_id: "RETRY-001" } })).resolves.toHaveLength(1);
     await expect(stores.audit.list(tenant)).resolves.toEqual(expect.arrayContaining([expect.objectContaining({ documentId: first.id })]));
