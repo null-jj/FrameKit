@@ -45,7 +45,7 @@ export default defineConfig({
       timeout: 120_000
     })),
     {
-      command: `pnpm --filter @framekit/example-frontend-react exec vite --host 127.0.0.1 --port ${crossOriginPort} --strictPort`,
+      command: `pnpm --filter @framekit/example-frontend-react exec vite --mode test-cross-origin --host 127.0.0.1 --port ${crossOriginPort} --strictPort`,
       env: { VITE_FRAMEKIT_API_URL: `http://127.0.0.1:${apiPort}` },
       url: `http://127.0.0.1:${crossOriginPort}`,
       reuseExistingServer: !process.env.CI,

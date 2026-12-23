@@ -73,7 +73,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start S3 integration fixture
         run: |
-          docker run -d --name framekit-s3 -p 9000:9000 -e MINIO_ROOT_USER=framekit-test -e MINIO_ROOT_PASSWORD=framekit-test-password minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          docker run -d --name framekit-s3 -p 127.0.0.1:9000:9000 \
+            -e MINIO_ROOT_USER=framekit-test -e MINIO_ROOT_PASSWORD=framekit-test-password \
+            pgsty/silo:RELEASE.2026-12-16T00-00-00Z@sha256:e4c99e238f95c277084ff4ea3d1767cda5cd53739d1405d86f5bb6cfa5022d8f server /data
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://localhost:9000/minio/health/ready; then exit 0; fi
             sleep 1
